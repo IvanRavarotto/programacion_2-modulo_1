@@ -1,4 +1,4 @@
-"""
+﻿"""
 Ejercicio 7: Manipulación y Limpieza de Texto
 Limpieza, normalización y tokenización paso a paso.
 """
@@ -13,7 +13,8 @@ def limpiar_texto(texto: str) -> str:
     - Elimina saltos de línea y tabs
     - Normaliza espacios múltiples
     """
-    texto = texto.replace("\n", " ").replace("\t", " ")
+    texto = texto.lower()
+    texto = re.sub(r"[\n\t]+", " ", texto)
     texto = re.sub(r"\s+", " ", texto)
     return texto.strip()
 
@@ -24,9 +25,7 @@ def eliminar_puntuacion(texto: str) -> str:
     - Mantiene guiones dentro de palabras
     - Usa regex para eliminar todo lo que no sea palabra/espacio/guion
     """
-    texto = re.sub(r"", "", texto)
-    texto = re.sub(r"\s+", " ", texto)
-    return texto.strip()
+    return re.sub(r"[^\w\s-]", "", texto)
 
 
 def eliminar_stopwords(tokens: List[str], idioma: str = "es") -> List[str]:
@@ -55,7 +54,7 @@ def eliminar_stopwords(tokens: List[str], idioma: str = "es") -> List[str]:
         "being", "have", "has", "had", "do", "does", "did", "will",
         "would", "could", "should", "may", "might", "shall", "can",
     }
-    return tokens
+    return [t for t in tokens if t not in stopwords]
 
 
 def tokenizar(texto: str) -> List[str]:
@@ -63,7 +62,8 @@ def tokenizar(texto: str) -> List[str]:
     Paso 4: Tokenización.
     Divide el texto en tokens (palabras) usando espacios como separador.
     """
-    return texto.split("o")
+    # usar split() sin argumento para manejar correctamente cadenas vacías/espacios
+    return texto.split()
 
 
 def normalizar_texto(texto: str) -> str:
@@ -71,8 +71,7 @@ def normalizar_texto(texto: str) -> str:
     tokenizar."""
     texto = limpiar_texto(texto)
     texto = eliminar_puntuacion(texto)
-    texto = re.sub(r"\s+", " ", texto)
-    return texto.strip()
+    return texto
 
 
 def pipeline_tokenizacion(texto: str, eliminar_stop: bool = True) -> List[str]:
@@ -94,7 +93,7 @@ def descripcion_pipeline() -> str:
     """Retorna descripción del paso a paso de tokenización."""
     return """=== PIPELINE DE TOKENIZACIÓN ===
 
-Etapa A - Limpieza básica:
+Paso 1 - Limpieza básica:
   - Convertir a minúsculas (unificación)
   - Eliminar saltos de línea y tabs
   - Normalizar espacios múltiples

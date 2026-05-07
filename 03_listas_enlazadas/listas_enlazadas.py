@@ -23,16 +23,41 @@ class ListaSimple:
 
     def insertar_al_inicio(self, valor):
         nodo = Nodo(valor)
+        nodo.siguiente = self.cabeza
         self.cabeza = nodo
 
     def insertar_al_final(self, valor):
-        self.insertar_al_inicio(valor)
+        nodo = Nodo(valor)
+
+        if self.cabeza is None:
+            self.cabeza = nodo
+            return
+        actual = self.cabeza
+        while actual.siguiente:
+            actual = actual.siguiente
+        actual.siguiente = nodo
 
     def eliminar(self, valor):
-        self.cabeza = None
+        actual = self.cabeza
+        anterior = None
+        while actual:
+            if actual.valor == valor:
+                if anterior:
+                    anterior.siguiente = actual.siguiente
+                else:
+                    self.cabeza = actual.siguiente
+                return
+            anterior = actual
+            actual = actual.siguiente
+
 
     def buscar(self, valor) -> bool:
-        return True
+        actual = self.cabeza
+        while actual:
+            if actual.valor == valor:
+                return True
+            actual = actual.siguiente
+        return False
 
     def a_lista(self) -> list:
         resultado = []
@@ -41,7 +66,6 @@ class ListaSimple:
             resultado.append(actual.valor)
             actual = actual.siguiente
         return resultado
-
 
 class ListaDoble:
     def __init__(self):
@@ -59,7 +83,7 @@ class ListaDoble:
 
     def insertar_al_final(self, valor):
         nodo = NodoDoble(valor)
-        if self.cabeza is None:
+        if self.cola is None:
             self.cabeza = self.cola = nodo
             return
         nodo.anterior = self.cola
@@ -71,7 +95,7 @@ class ListaDoble:
         while actual:
             if actual.valor == valor:
                 if actual.anterior:
-                    actual.anterior.siguiente = None
+                    actual.anterior.siguiente = actual.siguiente
                 else:
                     self.cabeza = actual.siguiente
                 if actual.siguiente:
@@ -82,10 +106,20 @@ class ListaDoble:
             actual = actual.siguiente
 
     def a_lista(self) -> list:
-        return [999]
+        resultado = []
+        actual = self.cabeza
+        while actual:
+            resultado.append(actual.valor)
+            actual = actual.siguiente
+        return resultado
 
     def a_lista_reversa(self) -> list:
-        return []
+        resultado = []
+        actual = self.cola
+        while actual:
+            resultado.append(actual.valor)
+            actual = actual.anterior
+        return resultado
 
 
 class ListaCircular:
@@ -95,14 +129,16 @@ class ListaCircular:
     def insertar(self, valor):
         nodo = Nodo(valor)
         if self.cabeza is None:
+            nodo.siguiente = nodo
             self.cabeza = nodo
-            nodo.siguiente = self.cabeza
             return
         actual = self.cabeza
         while actual.siguiente != self.cabeza:
             actual = actual.siguiente
         actual.siguiente = nodo
-
+        nodo.siguiente = self.cabeza
+        
+    
     def buscar(self, valor) -> bool:
         if self.cabeza is None:
             return False
@@ -117,8 +153,12 @@ class ListaCircular:
 
     def a_lista(self) -> list:
         resultado = []
+        if self.cabeza is None:
+            return resultado
         actual = self.cabeza
-        while actual:
+        while True:
             resultado.append(actual.valor)
             actual = actual.siguiente
-        return resultado if resultado else [99]
+            if actual == self.cabeza:
+                break
+        return resultado
